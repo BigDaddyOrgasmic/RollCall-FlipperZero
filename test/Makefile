@@ -10,8 +10,9 @@ CFLAGS += -I stub -I ..
 
 ANALYZER_SRC := host_analyzer_test.c ../helpers/analyzer.c
 PARSE_SRC    := host_parse_test.c ../helpers/rc_parse.c
+LOGIC_SRC    := host_logic_test.c ../helpers/rc_logic.c
 
-BINS := host_analyzer_test host_parse_test
+BINS := host_analyzer_test host_parse_test host_logic_test
 
 .PHONY: all run clean
 all: run
@@ -22,10 +23,15 @@ host_analyzer_test: $(ANALYZER_SRC) stub/*.h ../helpers/analyzer.h ../helpers/rc
 host_parse_test: $(PARSE_SRC) ../helpers/rc_parse.h
 	$(CC) $(CFLAGS) $(PARSE_SRC) -o $@
 
+host_logic_test: $(LOGIC_SRC) ../helpers/rc_logic.h
+	$(CC) $(CFLAGS) $(LOGIC_SRC) -o $@
+
 run: $(BINS)
 	./host_analyzer_test
 	@echo
 	./host_parse_test
+	@echo
+	./host_logic_test
 
 clean:
 	rm -rf $(BINS) *.dSYM

@@ -1,5 +1,6 @@
 #include "rc_radio.h"
 #include "rc_parse.h"
+#include "rc_logic.h"
 
 #include <furi_hal_subghz.h> // FuriHalSubGhzPreset enum
 #include <storage/storage.h> // EXT_PATH
@@ -151,7 +152,7 @@ static void rc_on_decode(SubGhzReceiver* receiver, SubGhzProtocolDecoderBase* de
         bits = rc_bits_from_dump(text);
     } else {
         /* Fallback: 8-bit rolling-parcel hash mixed with the bit length. */
-        fp = ((uint64_t)subghz_protocol_decoder_base_get_hash_data(decoder) << 8);
+        fp = rc_fingerprint(subghz_protocol_decoder_base_get_hash_data(decoder), bits);
     }
     furi_string_free(dump);
 
@@ -161,8 +162,8 @@ static void rc_on_decode(SubGhzReceiver* receiver, SubGhzProtocolDecoderBase* de
 
     furi_mutex_acquire(radio->mutex, FuriWaitForever);
 
-    bool new_press = !radio->have_last || (fp != radio->last_fp) ||
-                     ((now - radio->last_tick) > radio->press_gap_ms);
+    bool new_press = rc_is_new_press(
+        radio->have_last, fp, radio->last_fp, now, radio->last_tick, radio->press_gap_ms);
 
     if(new_press && radio->count < RC_MAX_CAPTURES) {
         RcCapture* c = &radio->captures[radio->count];
