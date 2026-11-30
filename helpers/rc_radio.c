@@ -211,21 +211,26 @@ static bool rc_device_up(RcRadio* radio, uint32_t frequency, uint8_t preset) {
     furi_hal_power_suppress_charge_enter(); // the charger is a noise source
 
     subghz_devices_init();
-    radio->device = subghz_devices_get_by_name(SUBGHZ_DEVICE_CC1101_INT_NAME);
-    if(!radio->device) {
+    const SubGhzDevice* device = subghz_devices_get_by_name(SUBGHZ_DEVICE_CC1101_INT_NAME);
+    if(!device) {
         FURI_LOG_E(TAG, "no sub-GHz device registered");
         subghz_devices_deinit();
         furi_hal_power_suppress_charge_exit();
         return false;
     }
-    subghz_devices_begin(radio->device);
-    subghz_devices_reset(radio->device);
-    subghz_devices_load_preset(radio->device, preset, NULL);
 
-    if(!subghz_devices_is_frequency_valid(radio->device, frequency)) {
+    furi_mutex_acquire(radio->dev_mutex, FuriWaitForever);
+    radio->device = device;
+    furi_mutex_release(radio->dev_mutex);
+
+    subghz_devices_begin(device);
+    subghz_devices_reset(device);
+    subghz_devices_load_preset(device, preset, NULL);
+
+    if(!subghz_devices_is_frequency_valid(device, frequency)) {
         frequency = rc_bands[RC_BAND_DEFAULT].frequency;
     }
-    subghz_devices_set_frequency(radio->device, frequency);
+    subghz_devices_set_frequency(device, frequency);
     return true;
 }
 
