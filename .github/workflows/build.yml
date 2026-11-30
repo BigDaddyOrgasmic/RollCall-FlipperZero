@@ -51,6 +51,12 @@ jobs:
         if: matrix.index != ''
         run: ufbt update --index-url=${{ matrix.index }} --channel=release
 
+      # The app calls straight into subghz_* API. A symbol that stops being
+      # exported is a link failure at the next build, so check before building.
+      - name: Check API exports
+        run: >
+          python3 tools/check_cfw_exports.py $HOME/.ufbt
+
       - name: Build RollCall
         run: ufbt
 
