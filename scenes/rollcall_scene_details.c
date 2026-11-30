@@ -51,6 +51,15 @@ void rollcall_scene_details_on_enter(void* context) {
         "change it every press; fixed\n"
         "codes repeat it forever.\n\n");
 
+    if(!rc_radio_keys_loaded(app->radio)) {
+        furi_string_cat_str(
+            s,
+            "\n\e#No firmware keys\n"
+            "Manufacturer names and key-derived\n"
+            "detail are missing. The roll check\n"
+            "itself is unaffected.\n");
+    }
+
     /* ethics */
     furi_string_cat_str(
         s,

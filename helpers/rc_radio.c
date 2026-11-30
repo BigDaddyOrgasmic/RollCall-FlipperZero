@@ -86,6 +86,7 @@ struct RcRadio {
     volatile uint32_t edges; // raw demodulator transitions since start()
 
     /* band hunt */
+    bool keys_loaded;
     FuriThread* hunt_thread;
     volatile bool hunt_running;
     RcHuntBand hunt[RC_BAND_COUNT];
@@ -269,7 +270,13 @@ RcRadio* rc_radio_alloc(ViewDispatcher* view_dispatcher, uint32_t capture_event)
     subghz_environment_set_alutech_at_4n_rainbow_table_file_name(
         radio->environment, RC_RT_ALUTECH_AT_4N);
     if(!subghz_environment_load_keystore(radio->environment, RC_KEYSTORE_PATH)) {
-        FURI_LOG_W(TAG, "no keystore at " RC_KEYSTORE_PATH ", decoding anyway");
+        /* Expected on a card without firmware assets. Decoding still works and
+         * rolling counters are still fingerprinted; only the manufacturer name
+         * and the key-derived detail go missing. */
+        FURI_LOG_W(TAG, "no keystore at " RC_KEYSTORE_PATH ", decoding without keys");
+        radio->keys_loaded = false;
+    } else {
+        radio->keys_loaded = true;
     }
     subghz_environment_load_keystore(radio->environment, RC_KEYSTORE_USER_PATH);
 
@@ -488,6 +495,11 @@ uint8_t rc_radio_hunt_snapshot(RcRadio* radio, RcHuntBand* out, uint8_t max) {
     for(uint8_t i = 0; i < n; i++) out[i] = radio->hunt[i];
     furi_mutex_release(radio->mutex);
     return n;
+}
+
+bool rc_radio_keys_loaded(RcRadio* radio) {
+    furi_assert(radio);
+    return radio->keys_loaded;
 }
 
 uint32_t rc_radio_hunt_sweeps(RcRadio* radio) {

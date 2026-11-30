@@ -130,6 +130,12 @@ bool rc_radio_hunt_start(RcRadio* radio);
 void rc_radio_hunt_stop(RcRadio* radio);
 bool rc_radio_hunt_is_running(RcRadio* radio);
 
+/**
+ * True when the firmware keystore loaded, so decoded parcels carry a
+ * manufacturer name. False is degraded, not broken: the roll check is unaffected.
+ */
+bool rc_radio_keys_loaded(RcRadio* radio);
+
 /** Copy the per-band results out for drawing. Returns how many were written. */
 uint8_t rc_radio_hunt_snapshot(RcRadio* radio, RcHuntBand* out, uint8_t max);
 
