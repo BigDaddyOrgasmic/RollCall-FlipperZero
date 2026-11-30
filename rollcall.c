@@ -101,6 +101,7 @@ static void rollcall_tick_event_callback(void* context) {
 /* --------------------------------------------------------- lifecycle ----- */
 static RollCallApp* rollcall_app_alloc(void) {
     RollCallApp* app = malloc(sizeof(RollCallApp));
+    furi_check(app);
     memset(app, 0, sizeof(RollCallApp));
 
     app->gui = furi_record_open(RECORD_GUI);

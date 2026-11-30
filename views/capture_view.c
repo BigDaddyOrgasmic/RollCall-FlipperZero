@@ -156,6 +156,7 @@ static bool capture_view_input(InputEvent* event, void* context) {
 
 CaptureView* capture_view_alloc(void) {
     CaptureView* v = malloc(sizeof(CaptureView));
+    furi_check(v);
     v->cb = NULL;
     v->ctx = NULL;
     v->view = view_alloc();

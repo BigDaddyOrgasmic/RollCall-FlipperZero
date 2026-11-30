@@ -148,6 +148,7 @@ static bool verdict_view_input(InputEvent* event, void* context) {
 
 VerdictView* verdict_view_alloc(void) {
     VerdictView* v = malloc(sizeof(VerdictView));
+    furi_check(v);
     v->cb = NULL;
     v->ctx = NULL;
     v->view = view_alloc();

@@ -113,6 +113,7 @@ static bool hunt_view_input(InputEvent* event, void* context) {
 
 HuntView* hunt_view_alloc(void) {
     HuntView* v = malloc(sizeof(HuntView));
+    furi_check(v);
     v->cb = NULL;
     v->ctx = NULL;
     v->view = view_alloc();

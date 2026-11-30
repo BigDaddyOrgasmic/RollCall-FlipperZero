@@ -246,6 +246,7 @@ static void rc_device_down(RcRadio* radio) {
 
 RcRadio* rc_radio_alloc(ViewDispatcher* view_dispatcher, uint32_t capture_event) {
     RcRadio* radio = malloc(sizeof(RcRadio));
+    furi_check(radio);
     memset(radio, 0, sizeof(RcRadio));
 
     radio->view_dispatcher = view_dispatcher;
