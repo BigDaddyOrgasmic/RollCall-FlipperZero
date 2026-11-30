@@ -11,7 +11,7 @@ Press your remote a few times — RollCall decodes each press, tells you whether
 [![Build FAP](https://github.com/at0m-b0mb/RollCall-FlipperZero/actions/workflows/build.yml/badge.svg)](https://github.com/at0m-b0mb/RollCall-FlipperZero/actions/workflows/build.yml)
 ![Platform](https://img.shields.io/badge/platform-Flipper%20Zero-FF8200)
 ![Category](https://img.shields.io/badge/category-Sub--GHz-1e90ff)
-![Firmware API](https://img.shields.io/badge/API-87.1%20(Target%207)-8a2be2)
+![Firmware API](https://img.shields.io/badge/API-87.1%20or%20newer-8a2be2)
 ![License](https://img.shields.io/badge/license-MIT-3cdc82)
 ![Hardware](https://img.shields.io/badge/hardware-none%20required-36d6d6)
 
@@ -99,7 +99,7 @@ Press **OK** and it adopts that band, saves it, and drops straight into the heal
 
 - **Bands:** 300 · 303.87 · 310 · 315 · 318 · 330 · 345 · 390 · 418 · 433.92 · 434.42 · 434.77 · 868.35 · 915 MHz (whatever your radio allows)
 - **Modulation:** AM650 / AM270 (covers most fobs) · FM238 / FM476 (Somfy, Security+ 2.0…)
-- **Protocols:** everything in the Flipper's built‑in registry — rolling (KeeLoq, Nice Flor‑S, CAME Atomo, Star Line, Security+ 2.0, Somfy…) and fixed (Princeton, CAME, Nice FLO, Holtek, Linear, Hörmann…). Classification comes straight from the firmware decoders, so it tracks upstream.
+- **Protocols:** every entry the running firmware registers as decodable — rolling (KeeLoq, Nice Flor‑S, CAME Atomo, Star Line, Security+ 2.0, Somfy…) and fixed (Princeton, CAME, Nice FLO, Holtek, Linear, Hörmann…). The app reads the firmware's own registry at runtime, so a firmware that adds or drops a protocol changes coverage with no rebuild, and classification comes straight from its decoders.
 
 > RollCall reads no manufacturer keys and needs none — telling *rolling from fixed* doesn't require decrypting anything.
 
