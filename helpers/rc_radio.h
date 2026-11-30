@@ -103,6 +103,9 @@ bool rc_radio_is_running(RcRadio* radio);
 /** How many distinct presses have been registered so far. */
 uint8_t rc_radio_count(RcRadio* radio);
 
+/** Copy only the newest capture, for a live progress line. Returns 1 or 0. */
+uint8_t rc_radio_last(RcRadio* radio, RcCapture* out);
+
 /** Copy the capture log out for analysis / drawing. Returns the count. */
 uint8_t rc_radio_snapshot(RcRadio* radio, RcCapture* out, uint8_t max);
 

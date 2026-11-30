@@ -386,6 +386,20 @@ uint8_t rc_radio_snapshot(RcRadio* radio, RcCapture* out, uint8_t max) {
     return n;
 }
 
+/* Newest capture only, for a progress line that does not need the whole log. */
+uint8_t rc_radio_last(RcRadio* radio, RcCapture* out) {
+    furi_assert(radio);
+    furi_assert(out);
+    furi_mutex_acquire(radio->mutex, FuriWaitForever);
+    uint8_t n = 0;
+    if(radio->count > 0) {
+        *out = radio->captures[radio->count - 1];
+        n = 1;
+    }
+    furi_mutex_release(radio->mutex);
+    return n;
+}
+
 /* ----------------------------------------------------------- diagnostics -- */
 
 float rc_radio_rssi(RcRadio* radio) {

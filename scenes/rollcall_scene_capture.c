@@ -67,9 +67,9 @@ bool rollcall_scene_capture_on_event(void* context, SceneManagerEvent event) {
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == RollCallCustomEventCapture) {
-            uint8_t n = rc_radio_snapshot(app->radio, app->captures, RC_MAX_CAPTURES);
-            app->capture_count = n;
-            const RcCapture* last = n > 0 ? &app->captures[n - 1] : NULL;
+            uint8_t n = rc_radio_count(app->radio);
+            RcCapture newest;
+            const RcCapture* last = rc_radio_last(app->radio, &newest) ? &newest : NULL;
             capture_view_set_progress(
                 app->capture_view,
                 n,
