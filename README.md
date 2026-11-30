@@ -178,9 +178,16 @@ The grading brain and the dump parser are pure logic, so they're tested on the h
 make -C test
 ```
 
+`ufbt` already refuses a build with an unresolved symbol. The gate below refuses a build that would not fit the loader's memory: it fails on an oversized `.text` or `.rodata`, on an alloc total over budget, on a wrong target or API, on a stack over 4 KiB, and on protocol object code that means `libsubghz.a` got linked back in.
+
+```bash
+python3 tools/check_fap_footprint.py dist/*.fap --protocol-code fail \
+  --text 28000 --rodata 12000 --total 40000
+```
+
 ```
 RollCall-FlipperZero/
-├── application.fam          # app manifest (Sub-GHz, fap_libs=["subghz"])
+├── application.fam          # app manifest (Sub-GHz, requires=["subghz"])
 ├── rollcall.c / rollcall_i.h
 ├── helpers/
 │   ├── rc_radio.c/.h        # CC1101 + decoder stack, live RSSI, band hunt
@@ -192,6 +199,8 @@ RollCall-FlipperZero/
 │   ├── hunt_view.c/.h       # per-band bar chart for Find My Remote
 │   └── verdict_view.c/.h    # hero grade card
 ├── scenes/                  # start · capture · hunt · verdict · details · settings · about
+├── tools/
+│   └── check_fap_footprint.py   # launch footprint gate
 └── test/                    # host tests (make -C test)
 ```
 
