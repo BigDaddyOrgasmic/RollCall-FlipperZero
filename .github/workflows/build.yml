@@ -23,7 +23,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [release, dev]
+        include:
+          - channel: release
+            index: ""
+          - channel: dev
+            index: ""
+          - channel: momentum
+            index: "https://up.momentum-fw.dev/firmware/directory.json"
+          - channel: unleashed
+            index: "https://up.unleashedflip.com/directory.json"
     name: ufbt (${{ matrix.channel }})
     steps:
       - uses: actions/checkout@v4
@@ -36,10 +44,22 @@ jobs:
         run: python3 -m pip install --upgrade ufbt
 
       - name: Sync SDK (${{ matrix.channel }})
+        if: matrix.index == ''
         run: ufbt update --channel=${{ matrix.channel }}
+
+      - name: Sync SDK (${{ matrix.channel }})
+        if: matrix.index != ''
+        run: ufbt update --index-url=${{ matrix.index }} --channel=release
 
       - name: Build RollCall
         run: ufbt
+
+      # A matching API proves nothing about loadability. Gate the artifact:
+      # .text, .rodata, alloc total, target/API, stack and copied protocol code.
+      - name: Footprint gate
+        run: >
+          python3 tools/check_fap_footprint.py dist/*.fap
+          --protocol-code fail --text 28000 --rodata 12000 --total 40000
 
       - name: Upload .fap
         uses: actions/upload-artifact@v4
