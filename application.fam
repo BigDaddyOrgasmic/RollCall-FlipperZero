@@ -9,6 +9,8 @@ App(
     fap_icon_assets="icons",
     fap_author="at0m-b0mb",
     fap_weburl="https://github.com/at0m-b0mb/RollCall-FlipperZero",
+    # Keep in step with ROLLCALL_VERSION in rollcall_i.h, which the About
+    # screen prints.
     fap_version="1.1",
     requires=["gui", "storage", "subghz"],
     # Explicit, so the recursive default does not sweep test/ (host-only code,
