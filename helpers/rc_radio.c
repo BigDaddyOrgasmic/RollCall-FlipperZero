@@ -346,10 +346,10 @@ bool rc_radio_start(RcRadio* radio) {
 
     subghz_receiver_reset(radio->receiver);
     subghz_worker_start(radio->worker);
+    /* Before the RX starts, because the first decode can land inside it. */
+    radio->running = true;
     subghz_devices_start_async_rx(
         radio->device, (void*)subghz_worker_rx_callback, radio->worker);
-
-    radio->running = true;
     return true;
 }
 
