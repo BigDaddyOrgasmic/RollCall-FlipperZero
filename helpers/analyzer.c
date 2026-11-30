@@ -1,6 +1,9 @@
 #include "analyzer.h"
 #include <string.h>
 
+/* Line separator for the hard-wrapped detail strings, so a rewrap is one edit. */
+#define RC_WRAP "\n"
+
 const char* rc_class_label(RcCodeClass cls) {
     switch(cls) {
     case RcCodeStatic:
@@ -55,10 +58,10 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
         strcpy(out->headline, "Nothing decoded");
         strcpy(
             out->detail,
-            "No remote was decoded on this band.\n\n"
-            "- Hold the fob close to the Flipper\n"
-            "- Check the frequency (315 US /\n  433.92 EU are most common)\n"
-            "- If it still fails, switch the\n  modulation to FM in Settings.");
+            "No remote was decoded on this band." RC_WRAP RC_WRAP
+            "- Hold the fob close to the Flipper" RC_WRAP
+            "- Check the frequency (315 US /" RC_WRAP "  433.92 EU are most common)" RC_WRAP
+            "- If it still fails, switch the" RC_WRAP "  modulation to FM in Settings.");
         out->meter = 0;
         out->unique = 0;
         return;
@@ -78,12 +81,12 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
             snprintf(
                 out->detail,
                 sizeof(out->detail),
-                "%s is a rolling code, and every\n"
-                "press produced a DIFFERENT parcel\n"
-                "(%d presses, %d unique codes).\n\n"
-                "A recorded press is useless to a\n"
-                "replay attacker - the code has\n"
-                "already rolled forward. This is\n"
+                "%s is a rolling code, and every" RC_WRAP
+                "press produced a DIFFERENT parcel" RC_WRAP
+                "(%d presses, %d unique codes)." RC_WRAP RC_WRAP
+                "A recorded press is useless to a" RC_WRAP
+                "replay attacker - the code has" RC_WRAP
+                "already rolled forward. This is" RC_WRAP
                 "how a healthy remote should behave.",
                 out->protocol,
                 out->presses,
@@ -96,12 +99,12 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
             snprintf(
                 out->detail,
                 sizeof(out->detail),
-                "%s is a rolling code and the\n"
-                "parcel changed across presses\n"
-                "(%d presses, %d unique codes).\n\n"
-                "Some presses repeated - likely the\n"
-                "same press captured twice. Press a\n"
-                "few more times with a short pause\n"
+                "%s is a rolling code and the" RC_WRAP
+                "parcel changed across presses" RC_WRAP
+                "(%d presses, %d unique codes)." RC_WRAP RC_WRAP
+                "Some presses repeated - likely the" RC_WRAP
+                "same press captured twice. Press a" RC_WRAP
+                "few more times with a short pause" RC_WRAP
                 "to see a clean climb.",
                 out->protocol,
                 out->presses,
@@ -114,13 +117,13 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
             snprintf(
                 out->detail,
                 sizeof(out->detail),
-                "%s is a rolling protocol, but the\n"
-                "SAME parcel came back on all %d\n"
-                "presses.\n\n"
-                "Usually just too-fast presses (the\n"
-                "fob resends its last frame). Wait\n"
-                "~1s between presses and retest. If\n"
-                "it never changes, the fob may be\n"
+                "%s is a rolling protocol, but the" RC_WRAP
+                "SAME parcel came back on all %d" RC_WRAP
+                "presses." RC_WRAP RC_WRAP
+                "Usually just too-fast presses (the" RC_WRAP
+                "fob resends its last frame). Wait" RC_WRAP
+                "~1s between presses and retest. If" RC_WRAP
+                "it never changes, the fob may be" RC_WRAP
                 "faulty or a static clone.",
                 out->protocol,
                 out->presses);
@@ -133,10 +136,10 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
             snprintf(
                 out->detail,
                 sizeof(out->detail),
-                "%s is a rolling-code protocol.\n\n"
-                "Only one press was captured, so the\n"
-                "roll hasn't been observed yet. Press\n"
-                "the remote 2-3 more times to confirm\n"
+                "%s is a rolling-code protocol." RC_WRAP RC_WRAP
+                "Only one press was captured, so the" RC_WRAP
+                "roll hasn't been observed yet. Press" RC_WRAP
+                "the remote 2-3 more times to confirm" RC_WRAP
                 "the code climbs each time.",
                 out->protocol);
             out->meter = 68;
@@ -148,13 +151,13 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
         snprintf(
             out->detail,
             sizeof(out->detail),
-            "%s is a STATIC fixed code. The same\n"
-            "parcel is sent every single press\n"
-            "(%d presses, %d unique code%s).\n\n"
-            "Anyone who records one press can\n"
-            "replay it later to trigger your\n"
-            "remote. Consider upgrading to a\n"
-            "rolling-code receiver where it\n"
+            "%s is a STATIC fixed code. The same" RC_WRAP
+            "parcel is sent every single press" RC_WRAP
+            "(%d presses, %d unique code%s)." RC_WRAP RC_WRAP
+            "Anyone who records one press can" RC_WRAP
+            "replay it later to trigger your" RC_WRAP
+            "remote. Consider upgrading to a" RC_WRAP
+            "rolling-code receiver where it" RC_WRAP
             "guards something that matters.",
             out->protocol,
             out->presses,
@@ -168,10 +171,10 @@ void rc_analyze(const RcCapture* caps, uint8_t n, RcVerdict* out) {
         snprintf(
             out->detail,
             sizeof(out->detail),
-            "A signal was decoded but its rolling/\n"
-            "fixed nature couldn't be determined\n"
-            "(protocol: %s).\n\n"
-            "Try another modulation (AM/FM) or\n"
+            "A signal was decoded but its rolling/" RC_WRAP
+            "fixed nature couldn't be determined" RC_WRAP
+            "(protocol: %s)." RC_WRAP RC_WRAP
+            "Try another modulation (AM/FM) or" RC_WRAP
             "frequency in Settings and retest.",
             out->protocol);
         out->meter = 0;
