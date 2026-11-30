@@ -94,8 +94,9 @@ void rc_radio_configure(RcRadio* radio, uint32_t frequency, uint8_t preset);
 /** Collapse window: presses closer together than this are treated as one. */
 void rc_radio_set_press_gap(RcRadio* radio, uint32_t gap_ms);
 
-/** Begin / end decoding. start() clears the capture log. */
-void rc_radio_start(RcRadio* radio);
+/** Begin / end decoding. start() clears the capture log. False if the
+ * firmware carries no usable sub-GHz device. */
+bool rc_radio_start(RcRadio* radio);
 void rc_radio_stop(RcRadio* radio);
 bool rc_radio_is_running(RcRadio* radio);
 
@@ -125,7 +126,7 @@ uint32_t rc_radio_edges(RcRadio* radio);
  * remote down while this runs: the band it transmits on climbs far above its
  * own noise floor. Mutually exclusive with rc_radio_start().
  */
-void rc_radio_hunt_start(RcRadio* radio);
+bool rc_radio_hunt_start(RcRadio* radio);
 void rc_radio_hunt_stop(RcRadio* radio);
 bool rc_radio_hunt_is_running(RcRadio* radio);
 

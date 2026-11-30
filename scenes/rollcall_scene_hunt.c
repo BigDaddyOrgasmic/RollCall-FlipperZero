@@ -22,7 +22,21 @@ void rollcall_scene_hunt_on_enter(void* context) {
     hunt_view_reset(app->hunt_view);
     hunt_view_set_callback(app->hunt_view, rollcall_scene_hunt_view_cb, app);
 
-    rc_radio_hunt_start(app->radio);
+    if(!rc_radio_hunt_start(app->radio)) {
+        widget_reset(app->widget);
+        widget_add_text_box_element(
+            app->widget,
+            0,
+            0,
+            128,
+            64,
+            AlignCenter,
+            AlignCenter,
+            "No sub-GHz radio.\nThe firmware did not\nregister the internal\nCC1101.",
+            false);
+        view_dispatcher_switch_to_view(app->view_dispatcher, RollCallViewWidget);
+        return;
+    }
     view_dispatcher_switch_to_view(app->view_dispatcher, RollCallViewHunt);
 }
 

@@ -203,12 +203,19 @@ static void rc_on_overrun(void* ctx) {
 
 /* ------------------------------------------------------- device bring-up -- */
 
-/* Power the CC1101 up and park it on `frequency` with `preset` loaded. */
-static void rc_device_up(RcRadio* radio, uint32_t frequency, uint8_t preset) {
+/* Returns false when the firmware does not register the internal CC1101, which
+ * is a hardware or build property, not a fault of the caller. */
+static bool rc_device_up(RcRadio* radio, uint32_t frequency, uint8_t preset) {
     furi_hal_power_suppress_charge_enter(); // the charger is a noise source
 
     subghz_devices_init();
     radio->device = subghz_devices_get_by_name(SUBGHZ_DEVICE_CC1101_INT_NAME);
+    if(!radio->device) {
+        FURI_LOG_E(TAG, "no sub-GHz device registered");
+        subghz_devices_deinit();
+        furi_hal_power_suppress_charge_exit();
+        return false;
+    }
     subghz_devices_begin(radio->device);
     subghz_devices_reset(radio->device);
     subghz_devices_load_preset(radio->device, preset, NULL);
@@ -217,15 +224,18 @@ static void rc_device_up(RcRadio* radio, uint32_t frequency, uint8_t preset) {
         frequency = rc_bands[RC_BAND_DEFAULT].frequency;
     }
     subghz_devices_set_frequency(radio->device, frequency);
+    return true;
 }
 
 static void rc_device_down(RcRadio* radio) {
     furi_mutex_acquire(radio->dev_mutex, FuriWaitForever);
-    subghz_devices_idle(radio->device);
-    subghz_devices_sleep(radio->device);
-    subghz_devices_end(radio->device);
-    subghz_devices_deinit();
-    radio->device = NULL;
+    if(radio->device) {
+        subghz_devices_idle(radio->device);
+        subghz_devices_sleep(radio->device);
+        subghz_devices_end(radio->device);
+        subghz_devices_deinit();
+        radio->device = NULL;
+    }
     furi_mutex_release(radio->dev_mutex);
 
     furi_hal_power_suppress_charge_exit();
@@ -302,9 +312,9 @@ void rc_radio_set_press_gap(RcRadio* radio, uint32_t gap_ms) {
     furi_mutex_release(radio->mutex);
 }
 
-void rc_radio_start(RcRadio* radio) {
+bool rc_radio_start(RcRadio* radio) {
     furi_assert(radio);
-    if(radio->running || radio->hunt_running) return;
+    if(radio->running || radio->hunt_running) return true;
 
     /* fresh capture log for this run */
     furi_mutex_acquire(radio->mutex, FuriWaitForever);
@@ -318,7 +328,7 @@ void rc_radio_start(RcRadio* radio) {
 
     radio->edges = 0;
 
-    rc_device_up(radio, freq, preset);
+    if(!rc_device_up(radio, freq, preset)) return false;
 
     subghz_receiver_reset(radio->receiver);
     subghz_worker_start(radio->worker);
@@ -326,6 +336,7 @@ void rc_radio_start(RcRadio* radio) {
         radio->device, (void*)subghz_worker_rx_callback, radio->worker);
 
     radio->running = true;
+    return true;
 }
 
 void rc_radio_stop(RcRadio* radio) {
@@ -431,9 +442,9 @@ static int32_t rc_hunt_thread(void* ctx) {
     return 0;
 }
 
-void rc_radio_hunt_start(RcRadio* radio) {
+bool rc_radio_hunt_start(RcRadio* radio) {
     furi_assert(radio);
-    if(radio->hunt_running || radio->running) return;
+    if(radio->hunt_running || radio->running) return true;
 
     furi_mutex_acquire(radio->mutex, FuriWaitForever);
     memset(radio->hunt, 0, sizeof(radio->hunt));
@@ -442,12 +453,15 @@ void rc_radio_hunt_start(RcRadio* radio) {
 
     /* Widest OOK filter for the sweep: we are measuring raw carrier power, not
      * demodulating, so a wide window catches fobs whose exact centre is off. */
-    rc_device_up(radio, rc_bands[RC_BAND_DEFAULT].frequency, FuriHalSubGhzPresetOok650Async);
+    if(!rc_device_up(radio, rc_bands[RC_BAND_DEFAULT].frequency, FuriHalSubGhzPresetOok650Async)) {
+        return false;
+    }
     subghz_devices_set_rx(radio->device);
 
     radio->hunt_running = true;
     radio->hunt_thread = furi_thread_alloc_ex("RcHunt", 1024, rc_hunt_thread, radio);
     furi_thread_start(radio->hunt_thread);
+    return true;
 }
 
 void rc_radio_hunt_stop(RcRadio* radio) {
